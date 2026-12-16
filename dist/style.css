@@ -1,0 +1,100 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:root{color-scheme:light;--cream:#35274f;--dim:#614a6f;--ink:#35274f;--amber:#a82756;--pad:clamp(13px,3.8vw,35px);font:700 16px/1.35 "Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif}
+html,body{margin:0;overflow:hidden;background:#fbd8e6;color:var(--cream)}
+main{width:min(100%,1380px);height:100dvh;margin:auto;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-shadow:0 0 140px #b880aa}
+button{background:none;color:inherit;border:0;font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid #99335b;outline-offset:3px}
+button:active:not(:disabled){transform:translateY(2px)}
+.top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) var(--pad) 12px;background:#fff4dd;border-bottom:1px solid #f2a5bd;box-shadow:0 3px 18px #834b5725}
+.wordmark span{display:block;font-size:10px;letter-spacing:.23em;color:#a62f58;margin:0 0 4px .21em}
+h1{font:900 clamp(27px,7.7vw,45px)/1.09 "Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;letter-spacing:-.055em;color:#7f2453;margin:0;text-shadow:0 2px #ffb8c8;paint-order:stroke fill;-webkit-text-stroke:.86px currentColor}
+.tools{display:flex;gap:6px}
+.tools button{border:1px solid #d76b96;border-radius:50%;width:36px;height:36px;background:#fbd5e7;font:900 17px Arial,sans-serif}
+.tools button[aria-pressed=true]{color:#a62f58}
+#stage{position:relative;min-height:0;background:#a9dfd7;isolation:isolate}
+#scene{display:block;position:absolute;width:100%;height:100%;inset:0;touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}
+.meter{pointer-events:none;position:absolute;left:var(--pad);top:12px;display:grid;grid-template-columns:auto auto;align-items:baseline;gap:.07em .16em;background:#fff6dbf5;padding:6px 11px 5px;border-radius:8px;border:1px solid #e994ad;color:#52314f;box-shadow:0 3px 8px #51396838}
+.meter>span{grid-column:1/-1;font-size:10px;font-weight:900;letter-spacing:.09em}
+.meter>b,.resultSummary b{font:900 clamp(34px,8.5vw,53px)/1 Arial,sans-serif;color:var(--amber);font-variant-numeric:tabular-nums}
+.missMeter{pointer-events:none;position:absolute;right:var(--pad);top:12px;padding:7px 11px;border:1px solid #e994ad;border-radius:8px;background:#fff6dbf5;color:#52314f;font-size:.875rem;font-weight:900;font-variant-numeric:tabular-nums}
+.missMeter.warn{background:#ffe2e6;color:#8d2048;border-color:#d66b91}
+.reviewing .missMeter{display:none}
+.meter small{font-size:11px}
+.meter .record{color:#6e4164;margin-top:.43em;font-size:10px}
+.orbit{position:absolute;pointer-events:none;bottom:11px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;font-size:11px;font-weight:800;color:#563468;background:#fffaf1e8;border:1px solid #a3618c;border-radius:999px;padding:4px 10px;transition:opacity .2s}
+.orbit i{font-size:14px;color:#a92d60;font-style:normal}
+.visited .orbit{opacity:.76}
+#pin{width:10px;height:10px;border:2px solid #9ef1d9;border-radius:50%;box-shadow:0 0 0 1px #043a39;transform:translate(-50%,-50%);position:absolute;pointer-events:none}
+.counter{padding:7px var(--pad) calc(11px + env(safe-area-inset-bottom));border-top:1px solid #e994ad;box-shadow:0 -5px 22px #7e43733b;background:linear-gradient(135deg,#fff6e6,#ffe9ed);z-index:2;text-align:center}
+#status{font-size:clamp(11px,3.4vw,14px);color:#664260;margin:0 0 4px;line-height:1.4;min-height:1.4em}
+.controls{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:clamp(8px,3vw,26px);width:min(100%,580px);margin:0 auto;align-items:center}
+.plateControl,.release{min-width:0;display:flex;flex-direction:column;justify-content:center}
+.plateControl{align-items:center}
+#map{display:block;width:min(100%,clamp(120px,24dvh,210px));height:auto;aspect-ratio:1;touch-action:none;cursor:crosshair}
+.plateControl span{color:#64435c;font-size:clamp(11px,2.9vw,13px);line-height:1.25;text-wrap:balance}
+.release{gap:8px;align-items:stretch}
+.ticket{font-size:10px;letter-spacing:.18em;font-weight:800;color:#7c4167}
+.ticket b{color:#902647;padding:0 .15em}
+#turn{font-size:clamp(11px,3.2vw,14px);background:#ffd4e4;border:1px solid #d4779f;border-radius:7px;min-height:44px}
+#turn span{color:#962a55;font-size:16px}
+#drop,#again,#close{display:flex;justify-content:center;align-items:center;min-height:48px;padding:3px 13px;gap:8px;background:linear-gradient(#c74370,#ae2f5d);border:1px solid #98224f;border-radius:14px;color:#fff9ed;box-shadow:inset 0 1px #fff2e685,0 3px #712347;font:900 clamp(21px,6vw,29px)/1.1 "Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;letter-spacing:.08em}
+#drop svg{width:23px;height:24px;color:#fff4bd}
+button:disabled{opacity:.55;cursor:default}
+.scrim{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:#24130caa;backdrop-filter:blur(3px)}
+.sheet{color:var(--cream);width:min(90%,419px);max-width:90vw;background:#fff4dd;border:1px solid #d8749c;box-shadow:0 6px 0 #b35a80,0 10px 50px #62427570;padding:18px 22px 20px;border-radius:12px;text-align:center}
+dialog:not([open]){display:none}
+dialog::backdrop{background:#120806ac;backdrop-filter:blur(2px)}
+.sheet h2{font:900 32px/1.15 "Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;color:#7f2453;margin:0 0 .25em}
+.sheet p{margin:9px auto;font-size:14px}
+.sheet p.eyebrow{font-size:10px;letter-spacing:.27em;color:#993b65}
+.sheet .keyboard{font-size:11px;color:var(--dim)}
+.sheet button{margin:15px auto 0;width:min(100%,230px)}
+.reviewing .orbit{display:none}
+.resultDock{width:min(100%,590px);margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px clamp(8px,3vw,25px);text-align:left;padding:3px 0 2px}
+.resultSummary h2{display:flex;align-items:baseline;gap:.2em .55em;flex-wrap:wrap;font-size:clamp(14px,4.2vw,18px);line-height:1.05;color:#7f2453;margin:0 0 4px}
+.resultSummary h2 span{white-space:nowrap}
+.resultSummary b{font-size:clamp(25px,6vw,33px)}
+.resultSummary p{margin:2px 0 0;font-size:clamp(10px,3.2vw,13px);line-height:1.35;color:#64435c}
+.resultSummary .resultHint{color:var(--dim)}
+.resultDock #again{min-height:44px;font-size:clamp(16px,4.4vw,21px);padding:5px 12px;white-space:nowrap}
+#help p:not(.eyebrow){text-align:left}
+#help p b{color:#a62f58}
+@media (max-height:699px) and (orientation:portrait){.counter{padding-top:5px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}.top{padding-bottom:8px}}
+@media (orientation:landscape) and (max-height:600px){
+ main{grid-template-columns:minmax(0,1fr) minmax(260px,33%);grid-template-rows:auto minmax(0,1fr)}
+ .top{grid-column:1/-1;padding-top:4px;padding-bottom:6px}
+ h1{font-size:29px}.wordmark span{font-size:9px;margin-bottom:2px}
+ .counter{align-content:center;border-top:0;border-left:1px solid #e994ad;padding:9px 10px}
+ .controls{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:8px}.release{gap:5px}#map{width:min(100%,188px,50dvh)}
+ #turn{font-size:11px;padding-inline:2px}
+ #drop{font-size:21px;padding-inline:5px;gap:4px}
+ .orbit{bottom:5px}
+ .resultDock{grid-template-columns:1fr;max-width:200px;gap:12px}
+ .resultDock #again{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Finale doesn't intercept the same swipes used to inspect the pile. */
+#finale{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.reviewing .meter{top:auto;bottom:10px}
+.celebrationBurst{position:absolute;left:50%;top:clamp(40px,14%,112px);width:min(108%,800px);height:min(49%,300px);transform:translate(-50%,-50%);background:repeating-conic-gradient(from 10deg,#fff3a6 0deg 9deg,transparent 9deg 24deg);clip-path:polygon(0 12%,22% 21%,24% 0,39% 15%,50% 0,61% 15%,76% 0,78% 21%,100% 12%,91% 46%,100% 68%,78% 70%,74% 100%,61% 79%,50% 100%,39% 79%,25% 100%,22% 70%,0 68%,9% 46%);
+ animation:celebration-burst 1s ease-out both}
+.achievement{position:absolute;top:clamp(18px,7%,56px);left:50%;width:max-content;max-width:94%;padding:8px clamp(11px,3.6vw,30px) 13px;transform:translateX(-50%) rotate(-4deg);border:3px solid #82204c;border-radius:clamp(13px,3vw,24px);background:linear-gradient(153deg,#ffe66c 3%,#fff6c3 41%,#ffbd41 100%);color:#a01954;box-shadow:0 4px #ef638e,0 8px #821f4b,0 10px 0 3px #fff6e7,0 15px 18px #641b4b66;
+ font:1000 clamp(18px,min(6.25vw,8.5dvh),54px)/1 "Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;text-shadow:0 2px #fffef5;letter-spacing:-.055em;white-space:nowrap;animation:result-pop .88s cubic-bezier(.16,.8,.25,1) both}
+.achievement b{color:#ec326f;text-shadow:0 3px #8e2452,2px 0 #fff8e9,-2px 0 #fff8e9,0 -2px #fff8e9;font-size:1.64em;line-height:1;font-variant-numeric:tabular-nums;margin-right:.055em}
+.achievement::before,.achievement::after{content:'✦';position:absolute;color:#fff9d3;text-shadow:0 2px #8a1d50,1px 0 #8a1d50,-1px 0 #8a1d50,0 -1px #8a1d50;font-size:.66em}
+.achievement::before{top:-.69em;left:4%}.achievement::after{bottom:-.67em;right:4%}
+.confetti{position:absolute;inset:0;pointer-events:none;container-type:size}
+.confetti i{position:absolute;top:0;left:var(--x);width:var(--w);height:calc(var(--w) * 1.5);background:var(--paper);border-radius:1px;opacity:0;animation:paper-fall var(--time) linear var(--lag) infinite}
+.confetti i:nth-child(3n){height:var(--w);border-radius:50%}
+.confetti i:nth-child(7n){clip-path:polygon(50% 0,100% 100%,0 100%)}
+@keyframes result-pop{0%{opacity:0;transform:translate(-50%,55px) rotate(13deg) scale(.2)}37%{opacity:1;transform:translate(-50%,-12px) rotate(-8deg) scale(1.16)}62%{transform:translate(-50%,3px) rotate(1deg) scale(.95)}82%{transform:translate(-50%,-3px) rotate(-5deg) scale(1.04)}100%{opacity:1;transform:translateX(-50%) rotate(-4deg) scale(1)}}
+@keyframes celebration-burst{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}33%{opacity:.79;transform:translate(-50%,-50%) scale(.92)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.22)}}
+@keyframes paper-fall{0%{opacity:0;top:-5%;transform:translateX(0) rotate(var(--angle))}8%{opacity:.97}90%{opacity:.95}100%{opacity:0;top:105%;transform:translateX(var(--dx)) rotate(calc(var(--angle) + var(--twirl)))}}
+@supports(height:1cqh){
+ .confetti i{animation-name:paper-flight}
+ @keyframes paper-flight{0%{opacity:0;transform:translate(0,-6cqh) rotate(var(--angle))}8%{opacity:.97}90%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),106cqh) rotate(calc(var(--angle) + var(--twirl)))}}
+}
+@media(prefers-reduced-motion:reduce){.achievement,.celebrationBurst{animation:none}.celebrationBurst,.confetti{display:none}}

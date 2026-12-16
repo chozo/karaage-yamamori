@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#25150f">
+<meta name="description" content="箸で揚げたての唐揚げを一つずつ大皿へ。3個落ちるまでに何個積める？">
+<title>唐揚げ、山盛り！</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23251813'/%3E%3Cellipse cx='20' cy='28' rx='16' ry='6' fill='%23eee0ba'/%3E%3Cpath fill='%23b76a2d' d='M8 25L9 15 16 8 27 10 33 17 33 25 26 29 15 29Z'/%3E%3Cpath fill='%23eeb352' d='M10 18L16 9 26 10 29 15 20 16 16 20Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="game">
+ <header class="top">
+  <div class="wordmark"><span>ひとつずつ、崩さずに。</span><h1>唐揚げ、山盛り！</h1></div>
+  <div class="tools"><button type="button" id="mute" aria-label="消音" aria-pressed="false"><span id="soundIcon">♪</span></button><button type="button" id="guide" aria-label="遊び方">?</button></div>
+ </header>
+ <section id="stage" aria-label="大皿の3D画面">
+  <canvas id="scene" aria-label="ドラッグで大皿を回り込む"></canvas>
+  <div class="meter"><span>積んだ数</span><b id="score">0</b><small>個</small><span class="record">最高 <b id="best">0</b>個</span></div>
+  <div id="missMeter" class="missMeter">ミス <b id="misses">0</b> / 3</div>
+  <div id="finale" aria-hidden="true" hidden>
+   <div class="confetti">
+    <i style="--x:1.8%;--dx:-10px;--w:7px;--angle:177deg;--twirl:460deg;--lag:-1.28s;--time:2.77s;--paper:#f84582"></i>
+    <i style="--x:3.2%;--dx:76px;--w:11px;--angle:-18deg;--twirl:280deg;--lag:-0.96s;--time:3.22s;--paper:#ffbc2b"></i>
+    <i style="--x:4.9%;--dx:-75px;--w:6px;--angle:-1deg;--twirl:460deg;--lag:-0.96s;--time:2.76s;--paper:#0aaa9f"></i>
+    <i style="--x:6.6%;--dx:-20px;--w:8px;--angle:179deg;--twirl:-285deg;--lag:-1.49s;--time:2.42s;--paper:#8957df"></i>
+    <i style="--x:8.9%;--dx:53px;--w:8px;--angle:29deg;--twirl:460deg;--lag:-3.73s;--time:4.50s;--paper:#fff8df"></i>
+    <i style="--x:11.9%;--dx:-2px;--w:10px;--angle:52deg;--twirl:-285deg;--lag:-2.99s;--time:3.10s;--paper:#ff754c"></i>
+    <i style="--x:13.8%;--dx:26px;--w:12px;--angle:-83deg;--twirl:-285deg;--lag:-2.05s;--time:3.49s;--paper:#3779e8"></i>
+    <i style="--x:14.8%;--dx:19px;--w:7px;--angle:-138deg;--twirl:460deg;--lag:-2.84s;--time:2.97s;--paper:#f84582"></i>
+    <i style="--x:17.9%;--dx:-45px;--w:6px;--angle:126deg;--twirl:-530deg;--lag:-2.67s;--time:3.82s;--paper:#ffbc2b"></i>
+    <i style="--x:19.9%;--dx:-48px;--w:8px;--angle:61deg;--twirl:-530deg;--lag:-0.54s;--time:4.48s;--paper:#0aaa9f"></i>
+    <i style="--x:21.3%;--dx:49px;--w:7px;--angle:-110deg;--twirl:280deg;--lag:-2.44s;--time:3.33s;--paper:#8957df"></i>
+    <i style="--x:24.5%;--dx:75px;--w:9px;--angle:60deg;--twirl:-530deg;--lag:-2.13s;--time:3.57s;--paper:#fff8df"></i>
+    <i style="--x:25.6%;--dx:3px;--w:7px;--angle:-81deg;--twirl:-285deg;--lag:-1.78s;--time:3.58s;--paper:#ff754c"></i>
+    <i style="--x:28.5%;--dx:78px;--w:7px;--angle:88deg;--twirl:280deg;--lag:-0.23s;--time:2.89s;--paper:#3779e8"></i>
+    <i style="--x:29.6%;--dx:-46px;--w:6px;--angle:-41deg;--twirl:280deg;--lag:-0.63s;--time:3.05s;--paper:#f84582"></i>
+    <i style="--x:32.9%;--dx:69px;--w:7px;--angle:101deg;--twirl:-530deg;--lag:-4.24s;--time:4.73s;--paper:#ffbc2b"></i>
+    <i style="--x:33.7%;--dx:-7px;--w:8px;--angle:-122deg;--twirl:280deg;--lag:-3.62s;--time:4.53s;--paper:#0aaa9f"></i>
+    <i style="--x:36.6%;--dx:-66px;--w:6px;--angle:-48deg;--twirl:-530deg;--lag:-1.69s;--time:3.44s;--paper:#8957df"></i>
+    <i style="--x:38.0%;--dx:-23px;--w:11px;--angle:-162deg;--twirl:-285deg;--lag:-0.54s;--time:2.55s;--paper:#fff8df"></i>
+    <i style="--x:41.1%;--dx:71px;--w:6px;--angle:-101deg;--twirl:280deg;--lag:-1.83s;--time:4.32s;--paper:#ff754c"></i>
+    <i style="--x:42.2%;--dx:22px;--w:12px;--angle:123deg;--twirl:460deg;--lag:-3.74s;--time:4.49s;--paper:#3779e8"></i>
+    <i style="--x:45.4%;--dx:19px;--w:11px;--angle:-96deg;--twirl:460deg;--lag:-2.16s;--time:4.25s;--paper:#f84582"></i>
+    <i style="--x:47.0%;--dx:0px;--w:10px;--angle:-132deg;--twirl:-530deg;--lag:-1.99s;--time:3.91s;--paper:#ffbc2b"></i>
+    <i style="--x:49.5%;--dx:60px;--w:10px;--angle:-158deg;--twirl:-530deg;--lag:-3.14s;--time:3.72s;--paper:#0aaa9f"></i>
+    <i style="--x:51.3%;--dx:1px;--w:10px;--angle:91deg;--twirl:460deg;--lag:-2.18s;--time:3.32s;--paper:#8957df"></i>
+    <i style="--x:53.4%;--dx:56px;--w:12px;--angle:154deg;--twirl:460deg;--lag:-0.92s;--time:4.67s;--paper:#fff8df"></i>
+    <i style="--x:55.6%;--dx:-7px;--w:11px;--angle:82deg;--twirl:280deg;--lag:-1.66s;--time:3.57s;--paper:#ff754c"></i>
+    <i style="--x:58.0%;--dx:-80px;--w:9px;--angle:103deg;--twirl:280deg;--lag:-4.67s;--time:4.70s;--paper:#3779e8"></i>
+    <i style="--x:59.9%;--dx:84px;--w:10px;--angle:-31deg;--twirl:460deg;--lag:-2.87s;--time:4.55s;--paper:#f84582"></i>
+    <i style="--x:61.4%;--dx:-23px;--w:12px;--angle:-169deg;--twirl:280deg;--lag:-2.78s;--time:4.43s;--paper:#ffbc2b"></i>
+    <i style="--x:63.4%;--dx:40px;--w:7px;--angle:-169deg;--twirl:-285deg;--lag:-2.81s;--time:3.86s;--paper:#0aaa9f"></i>
+    <i style="--x:66.3%;--dx:-20px;--w:8px;--angle:124deg;--twirl:460deg;--lag:-3.71s;--time:3.74s;--paper:#8957df"></i>
+    <i style="--x:68.0%;--dx:-54px;--w:8px;--angle:14deg;--twirl:-530deg;--lag:-3.46s;--time:3.49s;--paper:#fff8df"></i>
+    <i style="--x:70.4%;--dx:15px;--w:12px;--angle:130deg;--twirl:-530deg;--lag:-3.17s;--time:3.99s;--paper:#ff754c"></i>
+    <i style="--x:72.5%;--dx:-47px;--w:6px;--angle:82deg;--twirl:280deg;--lag:-1.59s;--time:2.81s;--paper:#3779e8"></i>
+    <i style="--x:73.4%;--dx:50px;--w:12px;--angle:-138deg;--twirl:280deg;--lag:-1.92s;--time:4.32s;--paper:#f84582"></i>
+    <i style="--x:75.6%;--dx:-55px;--w:6px;--angle:-153deg;--twirl:-530deg;--lag:-1.45s;--time:3.33s;--paper:#ffbc2b"></i>
+    <i style="--x:77.9%;--dx:-63px;--w:8px;--angle:-104deg;--twirl:-530deg;--lag:-0.03s;--time:3.83s;--paper:#0aaa9f"></i>
+    <i style="--x:80.7%;--dx:-71px;--w:6px;--angle:147deg;--twirl:280deg;--lag:-2.68s;--time:2.70s;--paper:#8957df"></i>
+    <i style="--x:81.5%;--dx:-63px;--w:8px;--angle:-122deg;--twirl:460deg;--lag:-2.62s;--time:4.64s;--paper:#fff8df"></i>
+    <i style="--x:83.7%;--dx:15px;--w:8px;--angle:135deg;--twirl:-530deg;--lag:-1.93s;--time:2.92s;--paper:#ff754c"></i>
+    <i style="--x:85.9%;--dx:-48px;--w:11px;--angle:20deg;--twirl:460deg;--lag:-0.34s;--time:4.11s;--paper:#3779e8"></i>
+    <i style="--x:89.3%;--dx:25px;--w:10px;--angle:-56deg;--twirl:460deg;--lag:-2.39s;--time:3.15s;--paper:#f84582"></i>
+    <i style="--x:89.9%;--dx:64px;--w:7px;--angle:-2deg;--twirl:-285deg;--lag:-2.97s;--time:4.40s;--paper:#ffbc2b"></i>
+    <i style="--x:93.3%;--dx:23px;--w:11px;--angle:-10deg;--twirl:280deg;--lag:-1.94s;--time:3.37s;--paper:#0aaa9f"></i>
+    <i style="--x:94.9%;--dx:47px;--w:6px;--angle:-18deg;--twirl:-530deg;--lag:-0.77s;--time:2.95s;--paper:#8957df"></i>
+    <i style="--x:97.6%;--dx:75px;--w:8px;--angle:39deg;--twirl:460deg;--lag:-0.91s;--time:4.70s;--paper:#fff8df"></i>
+    <i style="--x:99.5%;--dx:0px;--w:12px;--angle:-58deg;--twirl:-285deg;--lag:-0.42s;--time:3.35s;--paper:#ff754c"></i>
+   </div>
+   <div class="celebrationBurst"></div>
+   <div class="achievement"><b id="celebrationCount">0</b>個を盛り付け達成！</div>
+  </div>
+  <div id="pin" aria-hidden="true" hidden></div>
+  <div class="orbit" aria-hidden="true"><i>⤺</i> スワイプで見回す <i>⤻</i></div>
+ </section>
+ <section class="counter" aria-label="盛り付けの操作と結果">
+  <div id="playControls">
+   <p id="status" aria-live="polite">まずは真ん中へ。大皿に1個ずつ積もう。</p>
+   <div class="controls">
+    <div class="plateControl"><canvas id="map" aria-label="ミニ皿で箸の位置を調整"></canvas><span>タップ・なぞって位置を決める</span></div>
+    <div class="release">
+     <span class="ticket">唐揚げ <b id="next">01</b> 品目</span>
+     <button id="turn" type="button"><span aria-hidden="true">↻</span> 唐揚げを回す</button>
+     <button id="drop" type="button"><svg aria-hidden="true" viewBox="0 0 26 28" fill="none"><path d="M14 2L5 20M21 4L9 22M4 25H20" stroke="currentColor" stroke-linecap="round" stroke-width="2.7"/></svg><span id="dropText">置く</span></button>
+    </div>
+   </div>
+  </div>
+  <section id="end" class="resultDock" aria-labelledby="resultTitle" hidden>
+   <div class="resultSummary">
+    <h2 id="resultTitle" tabindex="-1" aria-live="polite"><span><b id="result">0</b>個を盛り付け達成！</span></h2>
+    <p id="reason"></p>
+    <p class="resultHint">大皿を左右・上下にスワイプして見回せます。</p>
+   </div>
+   <button id="again" type="button">もう一皿</button>
+  </section>
+ </section>
+ <dialog id="help" class="sheet">
+  <p class="eyebrow">揚げたての山に挑戦</p><h2>遊び方</h2>
+  <p><b>見回す</b> 大皿を左右・上下にスワイプ。</p>
+  <p><b>狙う</b> 下の小さな皿をなぞって箸を動かす。<br>「唐揚げを回す」で向きを調整。</p>
+  <p><b>置く</b> ボタンで箸を開く。皿に残った数が得点。落ちた唐揚げ1個につき1ミス、3ミスで終了。</p>
+  <p class="keyboard">PC：矢印キーで位置、WASDで視点、Q/Eで回転、スペースで置く</p>
+  <button id="close" type="button">戻る</button>
+ </dialog>
+ <div id="webgl" class="scrim" hidden><div class="sheet">3D表示を開始できませんでした。<br>WebGLが使えるブラウザで開いてください。</div></div>
+</main>
+<script type="module" src="./game.mjs"></script>
+</body>
+</html>

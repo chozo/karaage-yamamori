@@ -1,0 +1,5 @@
+This product bundles an unmodified @dimforge/rapier3d-compat v0.19.3
+JavaScript module with embedded WebAssembly, licensed Apache-2.0.
+Project and source: https://github.com/dimforge/rapier.js
+Original package: https://www.npmjs.com/package/@dimforge/rapier3d-compat/v/0.19.3
+Full license terms: rapier.LICENSE.txt
