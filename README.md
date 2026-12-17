@@ -36,6 +36,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 | `dist/title-pile.mjs` | タイトル画面と OGP 画像の「うず高く積んだ唐揚げの山」のデータ（54個）。`npm run title-pile`（`tools/make-title-pile.mjs`）で作り直す |
 | `tests/*.test.mjs` | 物理、配置と採点、タイトル画面からの開始、結果画面の操作と再挑戦・タイトルへの復帰の回帰テスト |
 | `public/favicon.svg`、`public/ogp.png` | favicon と OGP 画像（1200×630）の原本。配信用に `dist/` へ同じファイルをコピーしている |
+| `tools/promo/` | 告知動画の台本・見た目・曲・撮影（`npm run promo`） |
 | `tools/build-dist.mjs`、`wrangler.jsonc` | 公開用ファイルの生成と Cloudflare Workers の設定 |
 | `tools/ogp/make-ogp.mjs`、`tools/ogp/scene.html` | OGP 画像の生成（`npm run ogp`）と、その背景の山盛りの場面 |
 
@@ -67,6 +68,21 @@ npm run ogp
 ```
 
 背景は `tools/ogp/scene.html` が、タイトル画面と同じ山のデータ（`dist/title-pile.mjs`）を `dist/view.mjs` で描く。山は `tools/make-title-pile.mjs` が作る。普通に遊ぶと唐揚げは転がり落ちてここまで高く積めないので、段ごとに唐揚げを落として物理で落ち着かせ、落ち着いた段を固定してから次の段を積む演出にしている（54個、山の高さ約2.9）。物理は時計に頼らず決まった回数だけ進めるので、毎回同じ山になる。低めの視点で撮るとテーブルの奥の暗い背景が山の後ろに見えるため、カードではその部分を透明にして淡いピンクを見せている（タイトル画面では `view.render` の `sky` で同じ色にしている）。段の構成は `make-title-pile.mjs` の `LAYERS`、カード上の場面の大きさと位置は `make-ogp.mjs` の `SCENE_SCALE`・`SCENE_X`・`SCENE_Y` で変えられる。山を作り直したら `npm run ogp` も実行する。`public/` の画像を手で差し替えた場合も、`dist/` に同じファイルを置く。
+
+## 告知動画
+
+縦型（1080×1920、30fps、約30秒）の告知動画を、実際のゲーム画面を1コマずつ撮って作る。ポップな曲（`tools/promo/make-bgm.mjs` が一から合成。外部の音源は使っていない）とゲームの効果音を重ね、音量は -14 LUFS にそろえる。
+
+```sh
+npm install
+npm run promo                       # 撮影して ../video/ に書き出す（数分）
+PROMO_EVERY=15 npm run promo        # 確認用: 15コマおきの一覧画像だけ作る
+PROMO_ENCODE_ONLY=1 npm run promo   # 撮り直さずに音と書き出しだけやり直す
+```
+
+- 出力はアプリのフォルダの隣の `../video/`（`karaage-yamamori-promo.mp4`、表紙 `-promo-cover.jpg`、2秒おきの一覧 `-promo-sheet.jpg`、途中ファイル `work/`）。動画はリポジトリに入れない。
+- 台本は `tools/promo/scenario.js`。うず高い山盛りと「人生の幸せとは山盛りの唐揚げだ」→ タイトル → ミニ皿をなぞって「置く」（指の印つき）→ 土台づくり（早送り）→ スワイプでお皿を回し、角度を変えてすき間を確かめてから置く → 高く積む → また回して眺める → 端に置いてこぼす → 3ミスで結果 → エンドカード、の順。指の操作は `window.__game` の `touchDown` / `touchMove` / `touchUp` を通し、本物のタッチと同じ処理で動かす。見た目は `tools/promo/promo.css`、曲は `make-bgm.mjs`（ヘ長調、BPM150）。
+- 撮影は `dist/game.mjs` の `window.__game`（`manual` / `step` / `state` / `aim` / `drop` / `turn` / `view` / `drainEvents` / `audio` など）を通す。ボタンや操作と同じ関数を呼ぶだけで、遊び方・見た目は変えていない。物理は `step(dt)` の積み重ねだけで進むので、同じ台本なら毎回同じ展開になる。
 
 ## テストと最後の仕上げ
 

@@ -8,6 +8,10 @@ let view
 try{view=createView(c)}catch(e){$('webgl').hidden=false;console.error(e);throw e}
 let sim,seed,seq,aim,az,el,placed,state,pending,elapsed,started,pad,orbit,prev,dirty,fallUntil,targetY,dist,spilled
 let audio,muted=false,best=0,plateSpin=0,titleSpin=0
+// 告知動画の撮影用（window.__game）。manual の間は自分の requestAnimationFrame では進めない。
+let manual=false,capture=false,sfxQueue=[],events=[],touch=null
+const touchEvent=(x,y)=>({pointerId:91,pointerType:'touch',clientX:x,clientY:y,preventDefault(){}})
+const emit=(type,data={})=>events.push({type,...data})
 const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)')
 try{best=Number(localStorage.getItem('karaage-best'))||0;muted=localStorage.getItem('karaage-mute')==='1'}catch{}
 const str=(id,txt)=>{if($(id).textContent!==String(txt))$(id).textContent=txt}
@@ -15,17 +19,23 @@ const tip=txt=>str('status',txt)
 const mark=()=>{dirty=true;if(!started)visit()}
 function visit(){started=true;$('game').classList.add('visited')}
 function muteLabel(){$('mute').setAttribute('aria-pressed',String(muted));str('soundIcon',muted?'♪×':'♪')}
+// 効果音。どの AudioContext でも、指定した時刻に鳴らせる形にしている（告知動画の書き出しでも同じ音を使う）。
+const SFX={drop:[390,497],ok:[659,880,1174],end:[523,659,784,1047],miss:[350,234]}
+function renderSfx(ctx,name,_args,when){
+ (SFX[name]||SFX.drop).forEach((n,i)=>{
+  const a=ctx.createOscillator(),v=ctx.createGain(),k=when+i*.082
+  a.type='triangle';a.frequency.setValueAtTime(n,k)
+  v.gain.setValueAtTime(.001,k);v.gain.exponentialRampToValueAtTime(.085,k+.01);v.gain.exponentialRampToValueAtTime(.001,k+.15)
+  a.connect(v).connect(ctx.destination);a.start(k);a.stop(k+.16)
+ })
+}
 function ping(finish=false,lost=false,miss=false){
+ const name=miss?'miss':lost?'end':finish?'ok':'drop'
+ if(capture){sfxQueue.push({name,args:[]});return}
  if(muted)return
  try {
   audio??=new(window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})
-  const t=audio.currentTime,notes=miss?[350,234]:lost?[523,659,784,1047]:finish?[659,880,1174]:[390,497]
-  notes.forEach((n,i)=>{
-   const a=audio.createOscillator(),v=audio.createGain(),k=t+i*.082
-   a.type='triangle';a.frequency.setValueAtTime(n,k)
-   v.gain.setValueAtTime(.001,k);v.gain.exponentialRampToValueAtTime(.085,k+.01);v.gain.exponentialRampToValueAtTime(.001,k+.15)
-   a.connect(v).connect(audio.destination);a.start(k);a.stop(k+.16)
-  })
+  renderSfx(audio,name,[],audio.currentTime)
  }catch{}
 }
 function reset(){
@@ -65,7 +75,7 @@ function put(){
  if(state!=='aim'||$('help').open)return
  visit();const t=aimPosition(sim.bodies,aim,seed),b=sim.spawn({x:aim.x,y:t.y,z:aim.z},aim.yaw,seed)
  state='drop';pending={b,age:0,steady:0,missesAtStart:spilled.size};$('drop').disabled=true;$('turn').disabled=true
- str('dropText','判定中');tip('崩れずに止まるか、見守ろう。');ping()
+ str('dropText','判定中');tip('崩れずに止まるか、見守ろう。');ping();emit('drop',{x:aim.x,z:aim.z})
 }
 function updateScore(){
  placed=sim.bodies.filter(b=>b.scored&&!b.lost).length
@@ -78,7 +88,7 @@ function next(){
  str('next',String(seq).padStart(2,'0'));updateScore();$('drop').disabled=false;$('turn').disabled=false
  str('dropText','置く')
  if(missesAtStart===spilled.size){
-  tip(placed<4?'土台を広げると安定しやすい。':'すき間や平らな面を探そう。');ping(true)
+  tip(placed<4?'土台を広げると安定しやすい。':'すき間や平らな面を探そう。');ping(true);emit('settled',{placed})
  }
 }
 function syncResult(save=false){
@@ -95,7 +105,7 @@ function finish(){
  $('game').classList.add('reviewing');$('end').hidden=false;$('finale').hidden=false
  c.setAttribute('aria-label','最後の唐揚げの山。左右・上下にドラッグして見回す')
  if(moveFocus)$('resultTitle').focus({preventScroll:true})
- ping(false,true)
+ ping(false,true);emit('end',{placed})
 }
 function spin(delta){if(state==='aim'){aim.yaw+=delta;mark()}}
 function xy(x,z){const cap=PLATE_RADIUS-.09,h=Math.hypot(x,z),k=h>cap?cap/h:1;aim.x=x*k;aim.z=z*k;mark()}
@@ -158,7 +168,12 @@ function drawMap(){
 }
 function loop(now){
  const dt=clamp((now-prev)*.001,0,.05);prev=now
- if(state==='title'){titleFrame(dt);requestAnimationFrame(loop);return}
+ if(!manual)frame(dt)
+ requestAnimationFrame(loop)
+}
+// 1コマ分進めて描く。普段は loop から、撮影中は __game.step から呼ぶ。
+function frame(dt){
+ if(state==='title'){titleFrame(dt);return}
  if(!document.hidden&&!$('help').open){
   const h=k=>+held.has(k),vx=h('ArrowRight')-h('ArrowLeft'),vz=h('ArrowDown')-h('ArrowUp')
   if(state==='aim'&&(vx||vz)){const a=padDelta(vx*dt*1.65,vz*dt*1.65,az);xy(aim.x+a.x,aim.z+a.z)}
@@ -169,6 +184,7 @@ function loop(now){
    const falls=newSpills(sim.bodies,spilled)
    if(falls.length){
     str('misses',Math.min(MISS_LIMIT,spilled.size));updateScore()
+    emit('miss',{count:falls.length,misses:spilled.size})
     if(spilled.size>=MISS_LIMIT)finish()
     else{
      $('missMeter').classList.add('warn')
@@ -194,6 +210,29 @@ function loop(now){
   if(t)guideArrow(t);else $('pin').hidden=true
   dirty=false
  }
- requestAnimationFrame(loop)
 }
 muteLabel();showTitle();requestAnimationFrame(loop)
+
+// 告知動画の撮影用の入口。遊び方・見た目は変えず、ボタンや操作と同じ関数を呼ぶ。
+window.__game={
+ manual(on){manual=!!on;prev=performance.now()},
+ step(dt){frame(dt)},
+ state(){
+  const alive=sim.bodies.filter(b=>!b.lost)
+  return {phase:state,placed,misses:spilled.size,pending:!!pending,bodies:alive.length,
+   maxY:alive.reduce((y,b)=>Math.max(y,b.top),0),aim:{...aim},az,el}
+ },
+ start:startGame,again:reset,toTitle:showTitle,
+ aim(x,z){if(state==='aim')xy(x,z)},   // 大皿の上の位置（ゲーム内の座標。皿の半径は2.45）
+ turn:()=>spin(Math.PI/4),drop:put,
+ view(a,e){az=a;el=clamp(e,.24,1.491);mark()},
+ // 指の操作。座標はゲーム画面の CSS ピクセル。本物の指と同じハンドラ（ミニ皿・3D画面・ボタン）を通す
+ touchDown(x,y){touch=document.elementFromPoint(x,y)?.closest('#map,#scene,button,a')||null;const e=touchEvent(x,y);try{if(touch===m)m.onpointerdown(e);else if(touch===c)c.onpointerdown(e)}catch{}},
+ touchMove(x,y){const e=touchEvent(x,y);try{if(touch===m)m.onpointermove(e);else if(touch===c)c.onpointermove(e)}catch{}},
+ touchUp(x,y){const e=touchEvent(x,y),t=touch;touch=null;try{if(t===m)m.onpointerup(e);else if(t===c)c.onpointerup(e);else if(t&&!t.disabled&&!t.hidden)t.click()}catch{}},
+ // 画面上の位置（撮影の台本が指を動かす先を決める）。mapPoint は大皿の位置 (x, z) がミニ皿のどこに出るか
+ layout(){const r=el=>{const b=$(el).getBoundingClientRect();return {x:b.left,y:b.top,w:b.width,h:b.height}};return {scene:r('scene'),map:r('map'),drop:r('drop'),turn:r('turn')}},
+ mapPoint(x,z){const b=m.getBoundingClientRect(),rad=Math.min(b.width,b.height)*.428,v=padDelta(x,z,-az);return [b.left+b.width/2+v.x*rad/PLATE_RADIUS,b.top+b.height/2+v.z*rad/PLATE_RADIUS]},
+ drainEvents(){const e=events;events=[];return e},
+ audio:{capture(on){capture=!!on},drain(){const q=sfxQueue;sfxQueue=[];return q},render:renderSfx},
+}

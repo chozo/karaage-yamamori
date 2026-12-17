@@ -9,9 +9,11 @@
     "title-pile": "node tools/make-title-pile.mjs",
     "ogp": "node tools/ogp/make-ogp.mjs",
     "build": "node tools/build-dist.mjs",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "promo": "node tools/promo/make-bgm.mjs && node tools/promo/record.mjs"
   },
   "devDependencies": {
+    "ffmpeg-static": "^5.3.0",
     "playwright-core": "^1.66.0",
     "wrangler": "^4.175.0"
   }
