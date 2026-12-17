@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "serve": "python3 -m http.server 8080 --bind 127.0.0.1 --directory dist",
+    "title-pile": "node tools/make-title-pile.mjs",
     "ogp": "node tools/ogp/make-ogp.mjs",
     "build": "node tools/build-dist.mjs",
     "deploy": "npm run build && wrangler deploy"

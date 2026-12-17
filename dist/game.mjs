@@ -1,12 +1,13 @@
 import {Physics,PLATE_RADIUS} from './physics.mjs'
 import {aimPosition,padDelta,roundState,newSpills,MISS_LIMIT} from './rules.mjs'
 import {createView,clamp} from './view.mjs'
+import {TITLE_PILE,TITLE_PILE_TOP} from './title-pile.mjs'
 const $=id=>document.getElementById(id),c=$('scene'),m=$('map'),ctx=m.getContext('2d')
 const held=new Set(),TAU=2*Math.PI
 let view
 try{view=createView(c)}catch(e){$('webgl').hidden=false;console.error(e);throw e}
 let sim,seed,seq,aim,az,el,placed,state,pending,elapsed,started,pad,orbit,prev,dirty,fallUntil,targetY,dist,spilled
-let audio,muted=false,best=0,plateSpin=0
+let audio,muted=false,best=0,plateSpin=0,titleSpin=0
 const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)')
 try{best=Number(localStorage.getItem('karaage-best'))||0;muted=localStorage.getItem('karaage-mute')==='1'}catch{}
 const str=(id,txt)=>{if($(id).textContent!==String(txt))$(id).textContent=txt}
@@ -37,6 +38,27 @@ function reset(){
  $('turn').disabled=false;$('drop').disabled=false
  str('score',0);str('misses',0);$('missMeter').classList.remove('warn');str('best',best);str('dropText','置く');str('next','01')
  tip('まずは真ん中へ。大皿に1個ずつ積もう。');drawMap()
+}
+// タイトル画面：うず高く積んだ唐揚げの山（title-pile.mjs）を皿ごと回し、その上にタイトルを重ねる。
+const TITLE_SKY=[.984,.847,.902]   // テーブルの奥を淡いピンク（#fbd8e6、OGP 画像と同じ）にする
+function showTitle(){
+ const moveFocus=$('end').contains?.(document.activeElement)
+ reset();state='title';titleSpin=0;az=.55;el=.4
+ $('game').classList.add('titling');$('title').hidden=false
+ $('drop').disabled=true;$('turn').disabled=true
+ str('titleBest',best);c.setAttribute('aria-label','皿ごと回る唐揚げの山盛り')
+ if(moveFocus)$('start').focus({preventScroll:true})
+}
+function startGame(){
+ if(state!=='title')return
+ $('title').hidden=true;$('game').classList.remove('titling');reset()
+}
+function titleFrame(dt){
+ if(!$('help').open&&!orbit&&!motion?.matches)titleSpin=(titleSpin+dt*.42)%TAU
+ const aspect=c.clientWidth/Math.max(1,c.clientHeight),top=TITLE_PILE_TOP
+ const distance=(aspect<.89?Math.max(7.1,4.5/aspect):6.9)+top*.75
+ view.render({az,el,targetY:top*.42,dist:distance,bodies:TITLE_PILE,plateSpin:titleSpin,sky:TITLE_SKY})
+ $('pin').hidden=true
 }
 function seedAt(i){return Math.imul(i+17,2654435761)>>>0}
 function put(){
@@ -94,8 +116,10 @@ c.onpointermove=e=>{
 c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(orbit?.id===e.pointerId)orbit=null}
 c.oncontextmenu=m.oncontextmenu=e=>e.preventDefault()
 $('drop').onclick=put;$('turn').onclick=()=>spin(Math.PI/4);$('again').onclick=reset
+$('start').onclick=startGame
+$('toTitle').onclick=e=>{e?.preventDefault?.();showTitle()}
 $('mute').onclick=()=>{muted=!muted;muteLabel();if(!muted)ping();try{localStorage.setItem('karaage-mute',muted?'1':'0')}catch{}}
-$('guide').onclick=()=>{held.clear();$('help').showModal()}
+$('guide').onclick=$('titleHelp').onclick=()=>{held.clear();$('help').showModal()}
 $('close').onclick=()=>{$('help').close();prev=performance.now()}
 addEventListener('keydown',e=>{
  if($('help').open||e.metaKey||e.ctrlKey||e.altKey)return
@@ -134,6 +158,7 @@ function drawMap(){
 }
 function loop(now){
  const dt=clamp((now-prev)*.001,0,.05);prev=now
+ if(state==='title'){titleFrame(dt);requestAnimationFrame(loop);return}
  if(!document.hidden&&!$('help').open){
   const h=k=>+held.has(k),vx=h('ArrowRight')-h('ArrowLeft'),vz=h('ArrowDown')-h('ArrowUp')
   if(state==='aim'&&(vx||vz)){const a=padDelta(vx*dt*1.65,vz*dt*1.65,az);xy(aim.x+a.x,aim.z+a.z)}
@@ -171,4 +196,4 @@ function loop(now){
  }
  requestAnimationFrame(loop)
 }
-muteLabel();reset();requestAnimationFrame(loop)
+muteLabel();showTitle();requestAnimationFrame(loop)

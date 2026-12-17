@@ -119,7 +119,7 @@ function hull(seed,n=5,relief=1){
 }
 function createGLView(canvas,gl){
  const prog=compile(gl,vs,fs);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST)
- gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(.11,.058,.037,1)
+ gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);const SKY=[.11,.058,.037];gl.clearColor(...SKY,1)
  const aPos=gl.getAttribLocation(prog,'p'),aNorm=gl.getAttribLocation(prog,'n')
  gl.enableVertexAttribArray(aPos);gl.enableVertexAttribArray(aNorm)
  const u=Object.fromEntries(['vp','q','at','col','eye','kind','seed','stretch'].map(n=>[n,gl.getUniformLocation(prog,n)]))
@@ -137,9 +137,11 @@ function createGLView(canvas,gl){
   gl.drawArrays(gl.TRIANGLES,0,m[1])
  }
  let basis,vp
- function render({az,el,targetY,dist,bodies,hold,plateSpin=0}){
+ // sky: テーブルの奥に見える背景の色 [r,g,b]（0〜1、そのまま画面の色になる）。省略するとゲーム中の暗い色。タイトル画面だけ明るくする。
+ function render({az,el,targetY,dist,bodies,hold,plateSpin=0,sky=SKY}){
   const dishYaw=plateSpin?yawq(plateSpin):identity
   if(plateSpin)bodies=bodies.map(b=>turntableBody(b,dishYaw))
+  gl.clearColor(sky[0],sky[1],sky[2],1)
   const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.55)
   const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr))
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}

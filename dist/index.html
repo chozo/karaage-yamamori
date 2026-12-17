@@ -87,6 +87,17 @@
   <div id="pin" aria-hidden="true" hidden></div>
   <div class="orbit" aria-hidden="true"><i>⤺</i> スワイプで見回す <i>⤻</i></div>
  </section>
+ <section id="title" class="titleScreen" aria-labelledby="titleName" hidden>
+  <div class="titleLogo">
+   <p class="titleCatch">人生の幸せとは山盛りの唐揚げだ</p>
+   <h2 id="titleName">唐揚げ、<b>山盛り！</b></h2>
+  </div>
+  <div class="titleActions">
+   <button id="start" type="button">はじめる</button>
+   <button id="titleHelp" type="button" class="textButton">遊び方</button>
+   <p class="titleBest">最高記録 <b id="titleBest">0</b>個</p>
+  </div>
+ </section>
  <section class="counter" aria-label="盛り付けの操作と結果">
   <div id="playControls">
    <p id="status" aria-live="polite">まずは真ん中へ。大皿に1個ずつ積もう。</p>
@@ -105,7 +116,10 @@
     <p id="reason"></p>
     <p class="resultHint">大皿を左右・上下にスワイプして見回せます。</p>
    </div>
-   <button id="again" type="button">もう一皿</button>
+   <div class="resultActions">
+    <button id="again" type="button">もう一皿</button>
+    <a id="toTitle" href="./" class="textButton">タイトルへ戻る</a>
+   </div>
   </section>
  </section>
  <dialog id="help" class="sheet">

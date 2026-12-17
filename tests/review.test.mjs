@@ -56,6 +56,20 @@ test('results dock is outside the touchable scene; actual game retains its pile 
   const $=id=>ids.get(id),tick=()=>frame(now+=1000/30)
   const until=(predicate,limit=240)=>{for(let i=0;i<limit&&!predicate();i++)tick();assert.ok(predicate(),'the game must respond within eight simulated seconds')}
   assert.equal($('end').hidden,true)
+  // 最初はタイトル画面。山盛りが皿ごと回り、置く操作は効かない。
+  assert.equal($('title').hidden,false)
+  assert.ok($('game').classList.contains('titling'))
+  assert.equal($('drop').disabled,true)
+  tick();const titleStart=signature
+  assert.ok(foodTriangles>20,'the title shows a heaped pile of fried chicken')
+  for(let i=0;i<6;i++)tick()
+  assert.notEqual(signature,titleStart,'the heaped plate turns on the title screen')
+  $('drop').onclick();tick()
+  assert.equal($('score').textContent,'0')
+  $('start').onclick()
+  assert.equal($('title').hidden,true)
+  assert.ok(!$('game').classList.contains('titling'))
+  assert.equal($('drop').disabled,false)
   $('drop').onclick()
   until(()=>$('score').textContent==='1')
   assert.equal($('misses').textContent,'0')
@@ -135,6 +149,24 @@ test('results dock is outside the touchable scene; actual game retains its pile 
   assert.equal($('end').hidden,true)
   assert.equal($('finale').hidden,true)
   assert.equal($('playControls').hidden,false)
+  assert.equal($('drop').disabled,false)
+  // ゲームオーバーの結果から「タイトルへ戻る」で、タイトル画面に戻れる。
+  $('drop').onclick()
+  until(()=>$('score').textContent==='1')
+  for(let i=0;i<3&&$('end').hidden;i++)spill(i+1)
+  assert.equal($('end').hidden,false)
+  let prevented=false
+  $('toTitle').onclick({preventDefault(){prevented=true}})
+  assert.ok(prevented,'returning to the title does not reload the page')
+  tick()
+  assert.equal($('title').hidden,false)
+  assert.ok($('game').classList.contains('titling'))
+  assert.equal($('end').hidden,true)
+  assert.equal($('score').textContent,'0')
+  assert.equal($('misses').textContent,'0')
+  assert.equal($('titleBest').textContent,$('best').textContent)
+  $('start').onclick()
+  assert.equal($('title').hidden,true)
   assert.equal($('drop').disabled,false)
  }finally{
   for(const [k,d] of Object.entries(globals))if(d)Object.defineProperty(globalThis,k,d);else delete globalThis[k]
