@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "karaage-yamamori",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // dist/ はソース兼配信フォルダ。npm run build が build/karaage-yamamori/ にコピーしてから公開する。
+  "assets": {
+    "directory": "./build",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "routes": [
+    {"pattern": "game.chozo.net/karaage-yamamori", "zone_name": "chozo.net"},
+    {"pattern": "game.chozo.net/karaage-yamamori/*", "zone_name": "chozo.net"}
+  ]
+}

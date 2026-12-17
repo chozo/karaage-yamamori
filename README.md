@@ -34,9 +34,21 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 | `dist/view.mjs` | WebGL描画とCanvas 2Dフォールバック（同じ3Dモデルを投影）。箸、視点、ポップ調の配色 |
 | `tests/*.test.mjs` | 物理、配置と採点、結果画面の操作と再挑戦の回帰テスト |
 | `public/favicon.svg`、`public/ogp.png` | favicon と OGP 画像（1200×630）の原本。配信用に `dist/` へ同じファイルをコピーしている |
+| `tools/build-dist.mjs`、`wrangler.jsonc` | 公開用ファイルの生成と Cloudflare Workers の設定 |
 | `tools/ogp/make-ogp.mjs`、`tools/ogp/scene.html` | OGP 画像の生成（`npm run ogp`）と、その背景の山盛りの場面 |
 
-`dist/` が配信用ルートであり、直接編集するソース。外部CDNへのアクセスは不要。Rapier 0.19.3のWASM同梱版とライセンス表記は `dist/vendor/` に収録。今回のGitHub引き継ぎと試遊サイトの更新は別で、GitHubから自動配信は行わない。
+`dist/` が配信用ルートであり、直接編集するソース。外部CDNへのアクセスは不要。Rapier 0.19.3のWASM同梱版とライセンス表記は `dist/vendor/` に収録。GitHubから自動配信は行わない。公開は下の「公開（Cloudflare Workers）」の手順で行う。
+
+## 公開（Cloudflare Workers）
+
+公開URLは <https://game.chozo.net/karaage-yamamori/>。Worker 名は `karaage-yamamori` で、`game.chozo.net/karaage-yamamori` と `game.chozo.net/karaage-yamamori/*` のルートだけを受け持つ（workers.dev は使わない）。設定は `wrangler.jsonc`。
+
+```sh
+npm install
+npm run deploy
+```
+
+`npm run build`（`tools/build-dist.mjs`）が `build/` を空にしてから、`dist/` の中身と `public/` の favicon・OGP 画像を `build/karaage-yamamori/` にコピーし、それを `wrangler deploy` で公開する。`dist/` は消さない。`build/` は生成物なので Git に入れない。末尾のスラッシュが無い `/karaage-yamamori` は `/karaage-yamamori/` に転送される。2026-12-17 に初めて公開し、公開URLで本体・`favicon.svg`・`ogp.png` が取れること、1個置けることを確認した。
 
 ## favicon と OGP 画像
 
