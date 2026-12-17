@@ -4,7 +4,7 @@
 
 ## 自宅PCで起動する
 
-Git、Python 3（ローカル配信用）、Node.js（テスト用。Node 24で確認）が必要。npm install、ビルド、APIキーは不要。
+Git、Python 3（ローカル配信用）、Node.js（テスト用。Node 24で確認）が必要。遊ぶ・テストするだけなら npm install、ビルド、APIキーは不要（OGP 画像を作り直すときだけ `npm install` する）。
 
 ```sh
 git clone https://github.com/chozo/karaage-yamamori.git
@@ -33,8 +33,26 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 | `dist/physics.mjs` | Rapierによる120Hz固定ステップの剛体処理。皿の半径、摩擦、落下判定、唐揚げごとの凸形状 |
 | `dist/view.mjs` | WebGL描画とCanvas 2Dフォールバック（同じ3Dモデルを投影）。箸、視点、ポップ調の配色 |
 | `tests/*.test.mjs` | 物理、配置と採点、結果画面の操作と再挑戦の回帰テスト |
+| `public/favicon.svg`、`public/ogp.png` | favicon と OGP 画像（1200×630）の原本。配信用に `dist/` へ同じファイルをコピーしている |
+| `tools/ogp/make-ogp.mjs`、`tools/ogp/scene.html` | OGP 画像の生成（`npm run ogp`）と、その背景の山盛りの場面 |
 
 `dist/` が配信用ルートであり、直接編集するソース。外部CDNへのアクセスは不要。Rapier 0.19.3のWASM同梱版とライセンス表記は `dist/vendor/` に収録。今回のGitHub引き継ぎと試遊サイトの更新は別で、GitHubから自動配信は行わない。
+
+## favicon と OGP 画像
+
+`public/` が原本で、配信用に `dist/favicon.svg`・`dist/ogp.png` へ同じファイルをコピーしている（このゲームにはビルドが無いため）。公開時は `https://game.chozo.net/karaage-yamamori/favicon.svg` と `.../ogp.png` で取れる想定で、`dist/index.html` の OGP メタタグもこの URL を指す。
+
+- `public/favicon.svg`：こげ茶の角丸の地に、白い皿と唐揚げ一個。16px でも皿と唐揚げが見分けられることを確認済み。
+- `public/ogp.png`（1200×630）：ピンクの大皿に唐揚げをうず高く積み、箸で次の一個を運んでいる場面を右に、キャッチコピー「人生の幸せとは山盛りの唐揚げだ」・タイトル・遊び方・公開 URL を左に重ねたもの。
+
+OGP 画像を作り直すときは、リポジトリのルートで次を実行する（初回だけ `npm install`。インストール済みの Google Chrome を使う）。`public/ogp.png` を作り直し、favicon とあわせて `dist/` にコピーする。
+
+```sh
+npm install
+npm run ogp
+```
+
+背景は、ゲームのコードを変えずに `tools/ogp/scene.html` が `dist/` の `physics.mjs`・`view.mjs` を読み込んで描く。普通に遊ぶと唐揚げは転がり落ちてここまで高く積めないので、段ごとに唐揚げを落として物理で落ち着かせ、落ち着いた段を固定してから次の段を積む OGP 用の演出にしている（約54個、山の高さ約2.9）。物理は時計に頼らず決まった回数だけ進めるので、毎回同じ絵になる。低めの視点で撮るとテーブルの奥の暗い背景が山の後ろに見えるため、カードではその部分を透明にして淡いピンクを見せている。段の構成は `scene.html` の `LAYERS`、カード上の場面の大きさと位置は `make-ogp.mjs` の `SCENE_SCALE`・`SCENE_X`・`SCENE_Y` で変えられる。`public/` の画像を手で差し替えた場合も、`dist/` に同じファイルを置く。
 
 ## テストと最後の仕上げ
 
